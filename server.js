@@ -10,14 +10,14 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Serve static files from public folder
-app.use(express.static(path.join(__dirname, '../public')));
+// Serve React build in production
+app.use(express.static(path.join(__dirname, '../build')));
 
 const PORT = process.env.PORT || 5000;
 const MONGODB_URI = process.env.MONGODB_URI || 'mongodb://127.0.0.1:27017/boldaulteres';
 
 // Database connection
-mongoose.connect(MONGODB_URI)
+mongoose.connect(MONGODB_URI, { family: 4 })
   .then(() => console.log('Connected to MongoDB'))
   .catch((err) => console.error('MongoDB connection error:', err));
 
@@ -137,6 +137,11 @@ app.delete('/api/enquire', async (req, res) => {
     console.error('Error deleting all enquiries:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
+});
+
+// Serve React app for all non-API routes
+app.use((req, res) => {
+  res.sendFile(path.join(__dirname, '../build', 'index.html'));
 });
 
 app.listen(PORT, '0.0.0.0', () => {
